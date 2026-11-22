@@ -44,7 +44,7 @@ export function ApplicationHeader({
   const at = company.trim() && company.trim() !== what ? company.trim() : "";
   return (
     <PageBar compact>
-      <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-0.5">
+      <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-0.5 @max-[780px]/page:basis-full">
         <Breadcrumb
           items={[
             { label: "Applications", href: "/applications" },
@@ -62,7 +62,7 @@ export function ApplicationHeader({
           ]}
         />
         <div className="flex min-w-0 items-center gap-2">
-          <h1 title={at ? `${what} at ${at}` : what} className="truncate font-serif text-[26px] leading-[1.2] tracking-[-0.01em]">
+          <h1 title={at ? `${what} at ${at}` : what} className="min-w-0 font-serif text-[22px] leading-[1.2] tracking-[-0.01em] [overflow-wrap:anywhere] @min-[780px]/page:truncate @min-[780px]/page:text-[26px]">
             {what}
             {at && (
               <>
@@ -75,7 +75,7 @@ export function ApplicationHeader({
         </div>
       </div>
       {tabs}
-      <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
+      <div className="flex min-w-0 flex-wrap items-center gap-2 @min-[780px]/page:shrink-0">{actions}</div>
     </PageBar>
   );
 }

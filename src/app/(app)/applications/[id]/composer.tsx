@@ -94,7 +94,7 @@ export function Composer({
   };
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-5 z-20 flex justify-center px-4 @max-[780px]/page:fixed @max-[780px]/page:bottom-3">
+    <div className="flex justify-center px-3 py-3 @min-[780px]/page:pointer-events-none @min-[780px]/page:absolute @min-[780px]/page:inset-x-0 @min-[780px]/page:bottom-5 @min-[780px]/page:z-20 @min-[780px]/page:px-4 @min-[780px]/page:py-0">
       <div className="pointer-events-auto flex w-full max-w-[760px] flex-col gap-2.5">
         {above}
         <section aria-label="Composer" className="flex flex-col gap-2.5 rounded-[16px] border border-line-strong bg-card py-3 pr-3 pl-4 shadow-menu">
@@ -159,7 +159,7 @@ export function Composer({
                 }
               }}
               className={cn(
-                "max-h-40 min-h-9 w-full flex-1 resize-none bg-transparent py-2 text-[14.5px] leading-normal text-ink outline-none [field-sizing:content] placeholder:text-muted",
+                "max-h-40 min-h-9 min-w-0 flex-1 resize-none bg-transparent py-2 text-base @min-[780px]/page:text-[14.5px] leading-normal text-ink outline-none [field-sizing:content] placeholder:text-muted",
               )}
             />
             <Button size="sm" className="flex-none px-3.5 py-[7px]" aria-disabled={thinking || !draft.trim() || undefined} onClick={() => void send(draft)}>

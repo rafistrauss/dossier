@@ -54,11 +54,11 @@ export function PageBar({ children, compact = false }: { children: ReactNode; /*
     // -mx-px: over the panel's side borders, so the bar's own line up with them.
     // pt-2: the shell's 8px above the panel, as at its sides and bottom; it
     // stays while the bar sticks, so nothing scrolls by above it.
-    <div className="sticky top-0 z-20 -mx-px bg-paper pt-2">
+    <div className={compact ? "@min-[780px]/page:sticky top-0 z-20 -mx-px bg-paper pt-2" : "sticky top-0 z-20 -mx-px bg-paper pt-2"}>
       <div
         className={
           compact
-            ? "flex min-h-12 flex-wrap items-center gap-x-6 gap-y-3 rounded-t-panel border border-line-card border-b-line bg-surface px-7 py-[18px]"
+            ? "flex min-h-12 flex-wrap items-center gap-x-6 gap-y-3 rounded-t-panel border border-line-card border-b-line bg-surface px-3 py-3 @min-[780px]/page:px-7 @min-[780px]/page:py-[18px]"
             : "flex min-h-12 flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-t-panel border border-b-0 border-line-card bg-surface px-10 pt-7 pb-4"
         }
       >

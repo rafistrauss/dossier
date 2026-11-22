@@ -64,9 +64,9 @@ export function EmailTab({
 }) {
   if (!units) {
     return (
-      <div className="flex flex-1 flex-col items-center gap-4 overflow-auto bg-canvas px-10 pt-11 pb-[var(--composer-space,4rem)]">
+      <div className="flex flex-1 flex-col items-center gap-4 overflow-auto bg-canvas px-10 pt-11 pb-[var(--composer-space,4rem)] @max-[780px]/page:px-3 @max-[780px]/page:pt-5">
         {before}
-        <div className="flex w-full max-w-[560px] flex-col items-start gap-3 rounded-panel border border-line-card bg-card px-7 py-7">
+        <div className="flex w-full max-w-[560px] flex-col items-start gap-3 rounded-panel border border-line-card bg-card px-4 py-5 @min-[780px]/page:px-7 @min-[780px]/page:py-7">
           <h2 className="font-serif text-section">An email to send it with</h2>
           <p className="text-sm text-muted">
             I&apos;ll write a short email to go with your resume and cover letter, to whoever the posting says to send applications
@@ -92,7 +92,7 @@ export function EmailTab({
 
   const fromGmail = gmail?.sender.from ?? null;
   return (
-    <div className="flex flex-1 flex-col items-center gap-4 overflow-auto bg-canvas px-10 pt-11 pb-[var(--composer-space,4rem)]">
+    <div className="flex flex-1 flex-col items-center gap-4 overflow-auto bg-canvas px-10 pt-11 pb-[var(--composer-space,4rem)] @max-[780px]/page:px-3 @max-[780px]/page:pt-5">
       {before}
       <div className="flex w-full max-w-[820px] flex-wrap items-center justify-between gap-x-3 gap-y-1 text-meta text-muted">
         <span className="flex flex-wrap items-center gap-x-4 gap-y-1">

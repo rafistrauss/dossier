@@ -1090,9 +1090,7 @@ export function ApplicationView({
   const NextIcon = next ? NEXT_ICONS[next.label] ?? FileText : FileText;
 
   return (
-    // Wide enough for the refine panel beside the documents, the page fills the
-    // window: the document scrolls in its column and the panel keeps its input
-    // in view. Narrower, the panel moves below and the page scrolls as usual.
+    // Wide layouts scroll the documents within the panel. Narrow layouts scroll the whole application.
     <div className="@container/page flex flex-1 flex-col">
     <Tabs value={tab} onValueChange={selectTab} className="flex flex-1 flex-col @min-[780px]/page:h-panel @min-[780px]/page:flex-none">
       {Object.entries(rewrites).map(([key, { jobId, revision }]) =>
@@ -1169,8 +1167,8 @@ export function ApplicationView({
         }
       />
 
-      <div className="flex min-h-0 flex-1">
-      <FitColumn match={match} open={fitOpen} onOpenChange={setFitOpen}>
+      <div className="flex min-h-0 flex-1 flex-col @min-[780px]/page:flex-row">
+      <FitColumn stackedOnNarrow match={match} open={fitOpen} onOpenChange={setFitOpen}>
         {application.status === "OFFER" && !showFit ? (
           <OfferPanel
             applicationId={application.id}
@@ -1234,12 +1232,12 @@ export function ApplicationView({
         </>
         )}
       </FitColumn>
-      {/* The composer floats over the canvas; each tab leaves room for it under its content. */}
-      <div className="@container relative flex min-h-0 min-w-0 flex-1 [--composer-space:15rem]">
-        <TabsContent value="resume" className="flex min-h-0 min-w-0 flex-[999_1_480px]">
+      <div className="@container relative flex min-h-0 min-w-0 flex-1 flex-col [--composer-space:1.5rem] @min-[780px]/page:flex-row @min-[780px]/page:[--composer-space:15rem]">
+        <TabsContent value="resume" className="flex min-h-0 min-w-0 flex-1 @min-[780px]/page:flex-[999_1_480px]">
           {resume && resumeTheme && resumeUnits ? (
             <DocumentPreview
               maxWidth={820}
+              className="@max-[780px]/page:px-3 @max-[780px]/page:pt-5"
               meta={pdfButton("resume")}
               notice={writingStrip || (resume.trimmed?.length ? <TrimmedNotice items={resume.trimmed} onPutBack={putBack} /> : undefined)}
               label={
@@ -1287,10 +1285,11 @@ export function ApplicationView({
           )}
         </TabsContent>
 
-        <TabsContent value="letter" className="flex min-h-0 min-w-0 flex-[999_1_480px]">
+        <TabsContent value="letter" className="flex min-h-0 min-w-0 flex-1 @min-[780px]/page:flex-[999_1_480px]">
           {letter && letterTheme && letterUnits ? (
             <DocumentPreview
               maxWidth={820}
+              className="@max-[780px]/page:px-3 @max-[780px]/page:pt-5"
               label={
                 <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
                   <span className="text-[13.5px] font-medium text-ink">Cover letter</span>
@@ -1341,7 +1340,7 @@ export function ApplicationView({
           )}
         </TabsContent>
 
-        <TabsContent value="email" className="flex min-h-0 min-w-0 flex-[999_1_480px]">
+        <TabsContent value="email" className="flex min-h-0 min-w-0 flex-1 @min-[780px]/page:flex-[999_1_480px]">
           <EmailTab
             applicationId={application.id}
             units={emailUnits}
@@ -1357,15 +1356,15 @@ export function ApplicationView({
           />
         </TabsContent>
 
-        <TabsContent value="conversation" className="flex min-h-0 min-w-0 flex-[999_1_480px]">
+        <TabsContent value="conversation" className="flex min-h-0 min-w-0 flex-1 @min-[780px]/page:flex-[999_1_480px]">
           <ConversationTab emails={gmail?.emails ?? []} moveTo={gmail?.moveTo ?? []} aiReady={aiReady} timeZone={timeZone} reading={gmail?.reading ?? false} after={messageTab === "conversation" ? messageCard : null} />
         </TabsContent>
 
-        <TabsContent value="posting" className="flex min-h-0 min-w-0 flex-[999_1_480px]">
+        <TabsContent value="posting" className="flex min-h-0 min-w-0 flex-1 @min-[780px]/page:flex-[999_1_480px]">
           <PostingTab applicationId={application.id} posting={posting} facts={facts} setFacts={setFacts} />
         </TabsContent>
 
-        <TabsContent value="notes" className="flex min-h-0 min-w-0 flex-[999_1_480px]">
+        <TabsContent value="notes" className="flex min-h-0 min-w-0 flex-1 @min-[780px]/page:flex-[999_1_480px]">
           <NotesTab applicationId={application.id} activity={activity} />
         </TabsContent>
 

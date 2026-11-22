@@ -13,6 +13,28 @@ test.beforeEach(async () => {
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 
+test("keeps the email and composer in separate rows on phones", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.goto(`/applications/${id}?tab=email`);
+
+  const fit = page.getByRole("button", { name: /^Show how you fit/ });
+  await fit.click();
+  const fitPanel = page.getByRole("dialog", { name: "How you fit" });
+  await expect(fitPanel).toBeVisible();
+  await fitPanel.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(fitPanel).toBeHidden();
+
+  const email = page.getByRole("tabpanel", { name: "Email" });
+  await email.getByRole("button", { name: "Write the email" }).click({ trial: true });
+  const composer = page.getByRole("region", { name: "Composer" });
+  const emailBox = (await email.boundingBox())!;
+  const fitBox = (await fit.boundingBox())!;
+  const composerBox = (await composer.boundingBox())!;
+  expect(fitBox.y + fitBox.height).toBeLessThanOrEqual(emailBox.y + 1);
+  expect(composerBox.y).toBeGreaterThanOrEqual(emailBox.y + emailBox.height);
+  await expect(composer.getByRole("textbox", { name: "Ask a question" })).toBeEditable();
+});
+
 test("asks a question, which changes nothing (E30-10)", async ({ page }) => {
   await page.goto(`/applications/${id}`);
   await page.waitForLoadState("networkidle");

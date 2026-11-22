@@ -56,7 +56,7 @@ const BARS = ["92%", "78%", "44%", "88%", "70%", "60%"];
 /** Where a document will be, until it's written: its page, with the name on it and lines to come. */
 export function WritingPage({ strip, name, waiting }: { strip: ReactNode; name: string; waiting: string }) {
   return (
-    <div className="flex min-w-0 flex-[999_1_480px] flex-col items-center overflow-auto bg-canvas px-10 pt-10 pb-[var(--composer-space,4rem)]">
+    <div className="flex min-w-0 flex-[999_1_480px] flex-col items-center overflow-auto bg-canvas px-10 pt-10 pb-[var(--composer-space,4rem)] @max-[780px]/page:px-3 @max-[780px]/page:pt-5">
       <div className="flex w-full max-w-[820px] flex-col gap-4">
         {strip}
         <div className="flex flex-col gap-6 bg-white px-[9%] py-[7%] text-[#1f1f1f] shadow-page">
@@ -76,7 +76,7 @@ export function WritingPage({ strip, name, waiting }: { strip: ReactNode; name: 
 /** "You can leave this page…" · Stop, floating over the canvas. */
 export function WritingNote({ notifies, stopping, onStop }: { notifies: boolean; stopping: boolean; onStop: () => void }) {
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-6 z-20 flex justify-center px-4">
+    <div className="flex justify-center px-3 py-3 @min-[780px]/page:pointer-events-none @min-[780px]/page:absolute @min-[780px]/page:inset-x-0 @min-[780px]/page:bottom-6 @min-[780px]/page:z-20 @min-[780px]/page:px-4 @min-[780px]/page:py-0">
       <p className="pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[10px] border border-line-card bg-card px-4 py-2.5 text-[13.5px] text-muted shadow-menu">
         <span>
           You can leave this page. It shows as a Draft on the board{notifies ? ", and I'll let you know when it's done." : ", and keeps writing."}

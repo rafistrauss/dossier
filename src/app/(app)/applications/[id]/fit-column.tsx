@@ -184,12 +184,14 @@ function RequirementList({
  */
 export function FitColumn({
   match,
+  stackedOnNarrow = false,
   open: openAsked,
   onOpenChange,
   children,
 }: {
   match: Match | null;
-  /** The overlay, when the page opens it, e.g. on Prepare (E30-6). */
+  stackedOnNarrow?: boolean;
+  /** The panel, when the page opens it, e.g. on Prepare (E30-6). */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   children: ReactNode;
@@ -203,17 +205,31 @@ export function FitColumn({
       <aside aria-label="How you fit" className="hidden w-[380px] flex-none overflow-y-auto border-r border-line px-6 py-[22px] min-[1500px]:block">
         {children}
       </aside>
-      <div className="relative flex w-[68px] flex-none border-r border-line min-[1500px]:hidden">
+      <div className={cn(
+        "relative flex w-[68px] flex-none border-r border-line min-[1500px]:hidden",
+        stackedOnNarrow && "@max-[780px]/page:w-full @max-[780px]/page:flex-col @max-[780px]/page:border-r-0 @max-[780px]/page:border-b",
+      )}>
         <Dialog.Root modal={false} open={open} onOpenChange={setOpen}>
-          <Dialog.Trigger className="flex w-full flex-col items-center gap-2.5 overflow-y-auto py-[22px] hover:bg-hover">
-            <span className="sr-only">Show how you fit:</span> <ScoreRing hit={hit} total={total} size="lg" />
-            <span aria-hidden="true" className="flex flex-col items-center gap-2 pt-1">
+          <Dialog.Trigger className={cn(
+            "flex w-full flex-col items-center gap-2.5 overflow-y-auto py-[22px] hover:bg-hover",
+            stackedOnNarrow && "@max-[780px]/page:min-h-11 @max-[780px]/page:flex-row @max-[780px]/page:px-3 @max-[780px]/page:py-1.5",
+          )}>
+            <span className="sr-only">Show how you fit:</span>
+            {stackedOnNarrow && (
+              <span aria-hidden="true" className="hidden text-sm font-medium @max-[780px]/page:inline">How you fit</span>
+            )}
+            <ScoreRing hit={hit} total={total} size="lg" className={stackedOnNarrow ? "@max-[780px]/page:hidden" : undefined} />
+            {stackedOnNarrow && <ScoreRing hit={hit} total={total} className="hidden @max-[780px]/page:inline-flex" />}
+            <span aria-hidden="true" className={cn("flex flex-col items-center gap-2 pt-1", stackedOnNarrow && "@max-[780px]/page:hidden")}>
               {match?.items.map((item, index) => <Mark key={index} result={item.result} />)}
             </span>
           </Dialog.Trigger>
           <Dialog.Content
             aria-describedby={undefined}
-            className="absolute inset-y-0 left-0 z-30 w-[380px] max-w-[calc(100vw-80px)] overflow-y-auto border-r border-line-card bg-surface px-6 py-[22px] shadow-menu focus:outline-none"
+            className={cn(
+              "absolute inset-y-0 left-0 z-30 w-[380px] max-w-[calc(100vw-80px)] overflow-y-auto border-r border-line-card bg-surface px-6 py-[22px] shadow-menu focus:outline-none",
+              stackedOnNarrow && "@max-[780px]/page:relative @max-[780px]/page:w-full @max-[780px]/page:max-w-none @max-[780px]/page:border-r-0 @max-[780px]/page:px-4 @max-[780px]/page:shadow-none",
+            )}
           >
             <Dialog.Title className="sr-only">How you fit</Dialog.Title>
             <Dialog.Close aria-label="Close" className="absolute top-3 right-3 grid size-8 place-items-center rounded-control text-muted hover:bg-hover hover:text-ink">
