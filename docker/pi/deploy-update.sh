@@ -37,6 +37,7 @@ fi
 
 GIT_TERMINAL_PROMPT=0 git fetch --no-tags origin "refs/heads/$branch"
 git -c merge.autoStash=false merge --ff-only FETCH_HEAD
+previous_container=$("${compose[@]}" ps -q app)
 "${compose[@]}" build app
 
 # Use SQLite's online backup so committed WAL transactions are included.
@@ -54,4 +55,9 @@ git -c merge.autoStash=false merge --ff-only FETCH_HEAD
 '
 "${compose[@]}" up -d --no-build --wait --wait-timeout 180 app
 curl --fail --silent --show-error --max-time 10 http://127.0.0.1:3080/api/health
-result=updated
+current_container=$("${compose[@]}" ps -q app)
+if [[ "$current_container" == "$previous_container" ]]; then
+  result=current
+else
+  result=updated
+fi

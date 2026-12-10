@@ -12,6 +12,7 @@ const messages: Record<DeploymentUpdateStatus, string> = {
   ready: "Deploys the latest code on the Pi integration branch. Dossier may briefly restart.",
   pending: "Update queued or in progress. This page will reconnect after the restart.",
   updated: "Deployment completed.",
+  current: "Dossier is already up to date.",
   failed: "Deployment failed. See the Pi update service log for details.",
 };
 
