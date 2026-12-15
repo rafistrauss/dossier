@@ -19,7 +19,7 @@ AI provider and job-search settings can be configured after sign-in. No provider
 
 ## Deploy from Settings
 
-Publish reviewed updates to `origin/integration/pi-all-open-work` after merging the desired upstream release into that branch. The Pi must have read access to the branch and a clean checkout. The worker fast-forwards the Pi checkout and builds the image while the current app is still running. Before restarting the container it takes a SQLite backup in the persistent volume at `/data/deployment-backups`. If deployment fails after the restart, use the service log to diagnose it before restoring an older image or database.
+Deploy checks the latest stable AienTech/dossier release after syncing the Pi integration branch. Newer releases merge locally only when Git detects no conflicts. Resolve conflicts manually on the Pi and commit the merge before retrying. A successful health and version check records the deployed revision in .git/dossier-deployed. The Pi must have read access to the branch and a clean checkout. The worker fast-forwards the Pi checkout and builds the image while the current app is still running. Before restarting the container it takes a SQLite backup in the persistent volume at `/data/deployment-backups`. If deployment fails after the restart, use the service log to diagnose it before restoring an older image or database.
 
 Enable the worker as the Pi user with Docker access. Take a backup of the live app before the first rebuild.
 

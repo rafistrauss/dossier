@@ -5,14 +5,14 @@ import { join } from "node:path";
 
 const directory = process.env.DOSSIER_UPDATE_DIR;
 
-export type DeploymentUpdateStatus = "ready" | "pending" | "updated" | "current" | "failed";
+export type DeploymentUpdateStatus = "ready" | "pending" | "updated" | "current" | "conflict" | "failed";
 
 export async function deploymentUpdateStatus(): Promise<DeploymentUpdateStatus | null> {
   if (!directory) return null;
 
   if (await stat(join(directory, "request")).then(() => true, () => false)) return "pending";
   const status = (await readFile(join(directory, "status"), "utf8").catch(() => "")).trim();
-  if (status === "ready" || status === "updated" || status === "current" || status === "failed") return status;
+  if (status === "ready" || status === "updated" || status === "current" || status === "conflict" || status === "failed") return status;
   return null;
 }
 
