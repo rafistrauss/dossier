@@ -4,7 +4,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import type { Country } from "@/lib/job-search/countries";
-import { EXPERIENCE_LEVELS, POSTED_WITHIN, RADII_KM, type JobSource, type RadiusKm, type SearchQuery } from "@/lib/job-search/search";
+import { currencyOfCountry } from "@/lib/job-search/currencies";
+import { EXPERIENCE_LEVELS, PAY_MIN_MOST, POSTED_WITHIN, RADII_KM, type JobSource, type RadiusKm, type SearchQuery } from "@/lib/job-search/search";
 import { portalNames, sourceCovers, sourceInfo } from "@/lib/job-search/sources";
 
 // A search's fields, as Find jobs asks them (E14-6) and Settings → Job agent
@@ -125,6 +126,8 @@ export function SearchFields({
           ))}
         </Select>
       )}
+      <details className="col-span-full" open={Boolean(value.minimumSalary || value.requireSalary || value.excludeEstimatedSalary)}>
+        <summary>Additional salary filters by currency and estimate</summary>
       <div className="col-span-full flex flex-col gap-4">
         <div className="grid max-w-lg grid-cols-1 sm:grid-cols-2 gap-4">
           <Input label="Minimum annual salary" type="number" min={0} max={1_000_000_000} step="any"
@@ -146,6 +149,60 @@ export function SearchFields({
           <p className="mt-2">Filters apply to each page as it loads. A minimum checks the lower end of the range in the selected currency; salaries without a numeric amount, currency or pay period are excluded. Hourly pay assumes 40 hours/week, weekly pay 52 weeks/year, daily pay 260 days/year, and monthly pay 12 months/year. No currency conversion. Estimates are excluded only when identified by the source.</p>
         </details>
       </div>
+      </details>
+      <PayFields value={value} onChange={onChange} onBlur={onBlur} />
+    </>
+  );
+}
+
+/**
+ * "Pays at least" (E37-4, public issue 113): a yearly amount in the currency
+ * of the country searched, and, once there's one, what to do with a range
+ * that only reaches it at its top, a posting without a salary and one in
+ * another currency. A posting under it never enters Positions.
+ */
+function PayFields({ value, onChange, onBlur }: { value: SearchQuery; onChange: (patch: Partial<SearchQuery>) => void; onBlur?: () => void }) {
+  const currency = currencyOfCountry(value.country);
+  const amount = (typed: string) => {
+    const digits = typed.replace(/\D/g, "");
+    const number = digits ? Math.min(Number(digits), PAY_MIN_MOST) : 0;
+    // Without an amount its options mean nothing, so they go with it.
+    onChange(number > 0 ? { payMin: number } : { payMin: undefined, payReach: undefined, payNeedsSalary: undefined, payNeedsCurrency: undefined });
+  };
+  return (
+    <>
+      <Input
+        label="Pays at least"
+        inputMode="numeric"
+        value={value.payMin ? value.payMin.toLocaleString("en-US") : ""}
+        placeholder="Any"
+        hint={currency ? `A year, in ${currency}: the currency of the country you search in. Nothing is converted.` : "A year, in the currency of the country you choose."}
+        onChange={(event) => amount(event.target.value)}
+        onBlur={onBlur}
+      />
+      {value.payMin !== undefined && (
+        <fieldset className="flex flex-col gap-2 sm:col-span-2 lg:col-span-3">
+          <legend className="mb-1 text-label text-muted">When a posting…</legend>
+          <Checkbox
+            label="only reaches it at the top of its range, keep it"
+            hint="Otherwise the lower end has to reach it."
+            checked={value.payReach === true}
+            onChange={(event) => onChange({ payReach: event.target.checked ? true : undefined })}
+          />
+          <Checkbox
+            label="says no salary, keep it"
+            hint="Most postings don't say."
+            checked={value.payNeedsSalary !== true}
+            onChange={(event) => onChange({ payNeedsSalary: event.target.checked ? undefined : true })}
+          />
+          <Checkbox
+            label="pays in another currency, keep it"
+            hint="It can't be compared, since nothing is converted."
+            checked={value.payNeedsCurrency !== true}
+            onChange={(event) => onChange({ payNeedsCurrency: event.target.checked ? undefined : true })}
+          />
+        </fieldset>
+      )}
     </>
   );
 }

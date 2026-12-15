@@ -86,6 +86,7 @@ describe("JSearch search", () => {
         remote: false,
         salary: "EUR 75,000–90,000 a year",
         salaryData: { minimumAnnual: 75000, currency: "EUR", estimated: null },
+        pay: { min: 75000, max: 90000, currency: "EUR", period: "year" },
         postedAt: "2026-09-30T08:00:00.000Z",
         url: "https://careers.ledgerly.example/jobs/42",
         via: "LinkedIn",

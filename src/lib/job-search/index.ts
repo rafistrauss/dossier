@@ -12,7 +12,7 @@ import type { RequestContext } from "./adapter";
 import { cached, remember } from "./cache";
 import { JobSearchError, jobSearchError } from "./errors";
 import { fitsExperience } from "./experience";
-import { postingKey, type FoundPosting, type JobSource, type SearchPage, type SearchQuery } from "./search";
+import { fitsPay, postingKey, type FoundPosting, type JobSource, type SearchPage, type SearchQuery } from "./search";
 import { sourceCovers } from "./sources";
 import { matchesSalary } from "./salary";
 
@@ -62,7 +62,7 @@ export async function searchPostings(
   // Postings clearly for another level go (public issue 59); ones that don't say stay.
   const page = {
     ...found,
-    postings: found.postings.filter((posting) => fitsExperience(posting, query) && matchesSalary(posting, query)),
+    postings: found.postings.filter((posting) => fitsExperience(posting, query) && fitsPay(posting, query) && matchesSalary(posting, query)),
   };
   remember(key, page);
   return page;
