@@ -9,11 +9,11 @@ import type { DeploymentUpdateStatus } from "@/lib/deployment-update";
 import { deployUpdate } from "./deployment-update-action";
 
 const messages: Record<DeploymentUpdateStatus, string> = {
-  ready: "Deploys the latest stable release with Pi changes. Dossier may briefly restart.",
-  pending: "Update queued or in progress. Builds can take 15 minutes or more. This page will reconnect after the restart.",
+  ready: "Deploys the published Pi integration image. Dossier may briefly restart.",
+  pending: "Update queued or in progress. The Pi downloads the checked image. This page will reconnect after the restart.",
   updated: "Deployment completed.",
-  current: "The latest stable release and Pi changes are already deployed.",
-  blocked: "Check the Pi branch and finish any pending changes or merges before retrying.",
+  current: "The published Pi changes are already deployed.",
+  blocked: "Check the Pi branch and confirm its GitHub Actions build has published an image.",
   conflict: "The new release conflicts with Pi changes. Resolve the merge on the Pi before deploying.",
   failed: "Deployment failed. See the Pi update service log for details.",
 };

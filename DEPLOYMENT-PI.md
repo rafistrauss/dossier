@@ -5,7 +5,8 @@ Integration branch: `integration/pi-all-open-work`. It merges all three remote w
 Run from `/home/pi/dossier`:
 
 ```sh
-docker compose -p dossier -f compose.pi.yml up -d --build
+docker/pi/load-image.sh
+docker compose -p dossier -f compose.pi.yml up -d --no-build --pull never
 docker compose -p dossier -f compose.pi.yml ps
 docker compose -p dossier -f compose.pi.yml logs --tail=100
 curl -f http://127.0.0.1:3080/api/health
@@ -19,9 +20,11 @@ AI provider and job-search settings can be configured after sign-in. No provider
 
 ## Deploy from Settings
 
-Deploy checks the latest stable AienTech/dossier release after syncing the Pi integration branch. Newer releases merge locally only when Git detects no conflicts. Resolve conflicts manually on the Pi and commit the merge before retrying. A successful health and version check records the deployed revision in .git/dossier-deployed. The Pi must have read access to the branch and a clean checkout. The worker fast-forwards the Pi checkout and builds the image while the current app is still running. Before restarting the container it takes a SQLite backup in the persistent volume at `/data/deployment-backups`. If deployment fails after the restart, use the service log to diagnose it before restoring an older image or database.
+Merge the desired upstream release into the integration branch, review it and push it to origin. Wait for the Pi image workflow to succeed before deploying. GitHub Actions builds the production image on ARM64, tests startup against a disposable database and publishes a prerelease named for the commit. The image and checksum are public. Keep credentials in the ignored .env file.
 
-Enable the worker as the Pi user with Docker access. Take a backup of the live app before the first rebuild.
+The worker fast-forwards a clean checkout to the published branch. It downloads the archive for that exact commit, verifies its checksum, architecture and revision, and takes a SQLite backup in the persistent volume at /data/deployment-backups before replacing the running app. A missing image leaves the current app running. After startup the worker checks the app version and database health before recording the revision in .git/dossier-deployed.
+
+Enable the worker as the Pi user with Docker access. Take a backup of the live app before the first deployment.
 
 ```sh
 cd /home/pi/dossier
@@ -31,7 +34,8 @@ install -m 644 docker/pi/dossier-update.{service,timer} "$HOME/.config/systemd/u
 systemctl --user daemon-reload
 systemctl --user enable --now dossier-update.timer
 loginctl enable-linger "$USER"
-docker compose -p dossier -f compose.pi.yml -f docker/pi/compose.update.yml up -d --build --wait
+docker/pi/load-image.sh
+docker compose -p dossier -f compose.pi.yml -f docker/pi/compose.update.yml up -d --no-build --pull never --wait
 ```
 
-Open **Settings → About → Deploy update** while signed in. The card shows whether the request is pending, succeeded, or failed. Check `journalctl --user -u dossier-update.service` for build and deployment output. Keep using both Compose files for subsequent manual deployments so the updater stays connected.
+Open **Settings → About → Deploy update** while signed in. The card shows whether the request is pending, succeeded, or failed. Check `journalctl --user -u dossier-update.service` for deployment output. Keep using both Compose files for subsequent manual deployments so the updater stays connected.

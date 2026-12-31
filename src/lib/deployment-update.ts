@@ -12,7 +12,7 @@ export async function deploymentUpdateStatus(): Promise<DeploymentUpdateStatus |
 
   if (await stat(join(directory, "request")).then(() => true, () => false)) return "pending";
   const status = (await readFile(join(directory, "status"), "utf8").catch(() => "")).trim();
-  if (status === "ready" || status === "updated" || status === "current" || status === "blocked" | "conflict" || status === "failed") return status;
+  if (status === "ready" || status === "updated" || status === "current" || status === "blocked" || status === "conflict" || status === "failed") return status;
   return null;
 }
 

@@ -38,24 +38,12 @@ fi
 
 GIT_TERMINAL_PROMPT=0 git fetch --no-tags origin "refs/heads/$branch"
 git -c merge.autoStash=false merge --ff-only FETCH_HEAD
-# Follow the same stable release feed as Settings. A conflicting merge must
-# leave the checkout clean so the next request can be retried.
-export GIT_TERMINAL_PROMPT=0
-tag=$(curl -fsSL --max-time 20 https://api.github.com/repos/AienTech/dossier/releases/latest |
-  python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])')
-[[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
-version() { python3 -c 'import json; print(json.load(open("package.json"))["version"])'; }
-if dpkg --compare-versions "${tag#v}" gt "$(version)"; then
-  git fetch --no-tags https://github.com/AienTech/dossier.git "refs/tags/$tag"
-  release=$(git rev-parse 'FETCH_HEAD^{commit}')
-  if ! git merge-tree --write-tree HEAD "$release"; then
-    result=conflict
-    exit 1
-  fi
-  git -c user.name="Dossier Pi" -c user.email=pi@localhost merge --no-edit "$release"
-  [[ $(version) == "${tag#v}" ]] || exit 1
+if [[ $(git rev-parse HEAD) != "$(git rev-parse FETCH_HEAD)" ]]; then
+  result=blocked
+  echo "Publish local integration commits before deploying." >&2
+  exit 1
 fi
-
+version() { python3 -c 'import json; print(json.load(open("package.json"))["version"])'; }
 health() {
   curl -fsS --max-time 10 http://127.0.0.1:3080/api/health |
     python3 -c 'import json,sys; h=json.load(sys.stdin); sys.exit(h["status"]!="ok" or h["db"]!="ok" or h["version"]!=sys.argv[1])' "$(version)"
@@ -66,7 +54,10 @@ if [[ -f $marker && $(cat "$marker") == "$revision" ]] && health; then
   result=current
   exit 0
 fi
-"${compose[@]}" build app
+if ! docker/pi/load-image.sh; then
+  echo "Check the Pi image workflow for $revision." >&2
+  exit 1
+fi
 
 # Use SQLite's online backup so committed WAL transactions are included.
 "${compose[@]}" exec -T app node --disable-warning=ExperimentalWarning --input-type=module -e '
@@ -81,7 +72,7 @@ fi
     database.close();
   }
 '
-"${compose[@]}" up -d --no-build --wait --wait-timeout 180 app
+"${compose[@]}" up -d --no-build --pull never --wait --wait-timeout 180 app
 health
 printf '%s\n' "$revision" > "$marker"
 result=updated

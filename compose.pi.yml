@@ -1,10 +1,7 @@
-# Build the checked-out integration branch, then run behind host Caddy.
+# Load the checked GitHub Actions image before starting Compose.
 services:
   app:
     image: dossier:pi-integration
-    build:
-      context: .
-      target: production
     restart: unless-stopped
     init: true
     environment:

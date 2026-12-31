@@ -1,0 +1,67 @@
+name: Pi image
+on:
+  push:
+    branches: [integration/pi-all-open-work]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pi-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          target: production
+          platforms: linux/arm64
+          load: true
+          tags: dossier:pi-${{ github.sha }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=pi-arm64
+          cache-to: type=gha,mode=max,scope=pi-arm64
+      - name: Check startup, database and version
+        run: |
+          image=dossier:pi-$GITHUB_SHA
+          test "$(docker image inspect -f '{{.Architecture}}' "$image")" = arm64
+          trap 'docker rm -f smoke' EXIT
+          docker run -d --name smoke -p 127.0.0.1:3080:3000 \
+            -e DOSSIER_SECRET="$(openssl rand -hex 32)" \
+            -e DOSSIER_PASSWORD="$(openssl rand -hex 24 | docker run --rm -i "$image" hash-password)" \
+            "$image"
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:3080/api/health -o "$RUNNER_TEMP/health.json" || { docker logs smoke; exit 1; }
+          jq -e --arg v "$(jq -r .version package.json)" '.status=="ok" and .db=="ok" and .version==$v' "$RUNNER_TEMP/health.json"
+          docker save "$image" | gzip -1 > dossier-arm64.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: pi-image
+          path: dossier-arm64.tar.gz
+          compression-level: 0
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: pi-image
+      - name: Publish checked image for this revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum dossier-arm64.tar.gz > SHA256SUMS
+          gh release create "pi-$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --prerelease --latest=false --title "Pi ARM64 ${GITHUB_SHA:0:12}" \
+            --notes "Production image for the Pi integration branch." dossier-arm64.tar.gz SHA256SUMS
