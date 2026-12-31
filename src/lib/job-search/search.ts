@@ -162,6 +162,7 @@ export const foundPostingSchema = z.object({
   salary: z.string().max(200),
   salaryData: z.object({
     minimumAnnual: z.number().finite().positive().nullable(),
+    maximumAnnual: z.number().finite().positive().nullable().optional(),
     currency: z.string(),
     estimated: z.boolean().nullable(),
   }).optional(),

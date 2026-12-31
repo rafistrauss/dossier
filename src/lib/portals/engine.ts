@@ -307,13 +307,14 @@ function postingOf(config: PortalConfig, item: unknown, values: TemplateValues):
     remote: flag(read(item, spec.remote, context)),
     salary,
     ...(pay ? { pay } : {}),
-    ...(spec.salary?.min ? {
+    ...(spec.salary?.min || spec.salary?.max ? {
       salaryData: salaryData(
         numberOf(read(item, spec.salary.min, context)),
         textOf(read(item, spec.salary.currency, context), 10),
         textOf(read(item, spec.salary.period, context), 40) ||
           (spec.salary.defaultPeriod === "a year" ? "YEAR" : ""),
         flag(read(item, spec.salary.estimated, context)),
+        numberOf(read(item, spec.salary.max, context)),
       ),
     } : {}),
     postedAt: dateOf(read(item, spec.postedAt, context)),

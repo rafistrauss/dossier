@@ -3,10 +3,20 @@ import { EMPTY_QUERY, foundPostingSchema, queryFromParams, searchHref, searchQue
 import { matchesSalary, salaryData } from "./salary";
 
 const posting = foundPostingSchema.parse({ source: "JSEARCH", externalId: "salary-test", title: "Engineer", company: "Example", place: "", remote: true, salary: "USD 120,000–180,000 a year", postedAt: null, url: "", via: "", description: "", complete: true });
-const query = { ...EMPTY_QUERY, keywords: "engineer", minimumSalary: 120000, salaryCurrency: "USD" };
+const query = { ...EMPTY_QUERY, keywords: "engineer", minimumSalary: 120000, requireSalary: true, salaryCurrency: "USD" };
 
 describe("salary filters", () => {
-  it("uses the lower end, includes an exact match, and does not convert currencies", () => {
+  it("matches a range only when it reaches the target", () => {
+    const target = { ...query, minimumSalary: 225000 };
+    const matches = (low: number | null, high: number, period = "YEAR") =>
+      matchesSalary(foundPostingSchema.parse({ ...posting, salaryData: salaryData(low, "USD", period, null, high) }), target);
+    expect(matches(180000, 280000)).toBe(true);
+    expect(matches(180000, 224999)).toBe(false);
+    expect(matches(null, 225000)).toBe(true);
+    expect(matches(90, 110, "HOUR")).toBe(true);
+    expect(matchesSalary({ ...posting, salary: "" }, { ...target, requireSalary: false })).toBe(true);
+  });
+  it("uses a single amount, includes an exact match, and does not convert currencies", () => {
     expect(matchesSalary({ ...posting, salaryData: salaryData(120000, "USD", "YEAR") }, query)).toBe(true);
     expect(matchesSalary({ ...posting, salaryData: salaryData(119999, "USD", "YEAR") }, query)).toBe(false);
     expect(matchesSalary({ ...posting, salaryData: salaryData(150000, "EUR", "YEAR") }, query)).toBe(false);

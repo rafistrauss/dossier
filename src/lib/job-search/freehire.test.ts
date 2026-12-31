@@ -64,7 +64,7 @@ describe("FreeHire search", () => {
         place: "Remote — EU",
         remote: true,
         salary: "EUR 90,000–130,000 a year",
-        salaryData: { minimumAnnual: 90000, currency: "EUR", estimated: null },
+        salaryData: { minimumAnnual: 90000, maximumAnnual: 130000, currency: "EUR", estimated: null },
         pay: { min: 90000, max: 130000, currency: "EUR", period: "year" },
         postedAt: "2026-06-18T00:00:00.000Z",
         url: "https://boards.greenhouse.io/acme/jobs/123",
@@ -80,7 +80,7 @@ describe("FreeHire search", () => {
         place: "Berlin",
         remote: false,
         salary: "",
-        salaryData: { minimumAnnual: null, currency: "", estimated: null },
+        salaryData: { minimumAnnual: null, maximumAnnual: null, currency: "", estimated: null },
         postedAt: null,
         // Taken from LinkedIn: no link of its own, so the one through FreeHire (public issue 186).
         url: "https://freehire.me/api/v1/jobs/ux-researcher-northwind/apply",

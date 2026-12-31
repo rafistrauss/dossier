@@ -61,7 +61,7 @@ describe("Adzuna search", () => {
         place: "Hamburg, Deutschland",
         remote: null,
         salary: "EUR 70,000–85,000 a year (estimated)",
-        salaryData: { minimumAnnual: 70000, currency: "EUR", estimated: true },
+        salaryData: { minimumAnnual: 70000, maximumAnnual: 85000, currency: "EUR", estimated: true },
         // As numbers too (E37-3): Adzuna gives them, a year.
         pay: { min: 70000, max: 85000, currency: "EUR", period: "year" },
         postedAt: "2026-09-29T09:15:00.000Z",
@@ -78,7 +78,7 @@ describe("Adzuna search", () => {
         place: "Berlin",
         remote: null,
         salary: "",
-        salaryData: { minimumAnnual: null, currency: "EUR", estimated: null },
+        salaryData: { minimumAnnual: null, maximumAnnual: null, currency: "EUR", estimated: null },
         postedAt: null,
         url: "",
         via: "",

@@ -146,7 +146,7 @@ export function SearchFields({
         </div>
         <details className="text-label text-muted">
           <summary className="cursor-pointer">How salary matching works</summary>
-          <p className="mt-2">Filters apply to each page as it loads. A minimum checks the lower end of the range in the selected currency; salaries without a numeric amount, currency or pay period are excluded. Hourly pay assumes 40 hours/week, weekly pay 52 weeks/year, daily pay 260 days/year, and monthly pay 12 months/year. No currency conversion. Estimates are excluded only when identified by the source.</p>
+          <p className="mt-2">Filters apply to each page as it loads. A range qualifies if its upper end reaches your minimum in the selected currency. If only one amount is available, we check that amount. Check “Require salary data” to hide jobs without a numeric salary. Numeric salaries need a matching currency and a known pay period. Hourly pay assumes 40 hours/week, weekly pay 52 weeks/year, daily pay 260 days/year, and monthly pay 12 months/year. No currency conversion. Estimates are excluded only when identified by the source.</p>
         </details>
       </div>
       </details>
