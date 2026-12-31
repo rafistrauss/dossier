@@ -31,6 +31,7 @@ finish() {
 trap finish EXIT
 
 if [[ $(git branch --show-current) != "$branch" || -n $(git status --porcelain) || -e $(git rev-parse --git-path MERGE_HEAD) ]]; then
+  result=blocked
   echo "Expected a clean $branch checkout without a merge in progress." >&2
   exit 1
 fi

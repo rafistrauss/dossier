@@ -13,6 +13,7 @@ const messages: Record<DeploymentUpdateStatus, string> = {
   pending: "Update queued or in progress. Builds can take 15 minutes or more. This page will reconnect after the restart.",
   updated: "Deployment completed.",
   current: "The latest stable release and Pi changes are already deployed.",
+  blocked: "Check the Pi branch and finish any pending changes or merges before retrying.",
   conflict: "The new release conflicts with Pi changes. Resolve the merge on the Pi before deploying.",
   failed: "Deployment failed. See the Pi update service log for details.",
 };
@@ -46,10 +47,17 @@ export function DeploymentUpdateCard({ initial }: { initial: DeploymentUpdateSta
     };
   }, [status]);
 
+  const blocked = status === "conflict" || status === "blocked";
+
   return (
     <Card padding="none" className="flex flex-wrap items-center justify-between gap-3 px-7 py-4">
       <div className="flex flex-col gap-0.5">
         <span className="text-sm font-medium">Deploy Dossier update</span>
+        {blocked && (
+          <strong role="alert" className="text-sm text-amber-700 dark:text-amber-400">
+            Automatic deployment blocked
+          </strong>
+        )}
         <p role="status" className="text-meta text-muted">
           {error ? "Couldn’t queue an update. Try again." : messages[status]}
         </p>
@@ -74,7 +82,7 @@ export function DeploymentUpdateCard({ initial }: { initial: DeploymentUpdateSta
           });
         }}
       >
-        Deploy update
+        {blocked ? "Retry deployment" : "Deploy update"}
       </Button>
     </Card>
   );
