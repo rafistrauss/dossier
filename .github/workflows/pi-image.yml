@@ -33,12 +33,13 @@ jobs:
         run: |
           image=dossier:pi-$GITHUB_SHA
           test "$(docker image inspect -f '{{.Architecture}}' "$image")" = arm64
-          trap 'docker rm -f smoke' EXIT
+          trap 'docker rm -fv smoke' EXIT
           docker run -d --name smoke -p 127.0.0.1:3080:3000 \
+            -v /data -e DATABASE_URL=file:/data/dossier.db -e DOSSIER_PUBLIC_URL=http://localhost:3080 \
             -e DOSSIER_SECRET="$(openssl rand -hex 32)" \
             -e DOSSIER_PASSWORD="$(openssl rand -hex 24 | docker run --rm -i "$image" hash-password)" \
             "$image"
-          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:3080/api/health -o "$RUNNER_TEMP/health.json" || { docker logs smoke; exit 1; }
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:3080/api/health -o "$RUNNER_TEMP/health.json" || { echo "::error::Disposable database startup failed"; docker logs smoke; exit 1; }
           jq -e --arg v "$(jq -r .version package.json)" '.status=="ok" and .db=="ok" and .version==$v' "$RUNNER_TEMP/health.json"
           docker save "$image" | gzip -1 > dossier-arm64.tar.gz
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
